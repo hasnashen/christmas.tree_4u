@@ -466,7 +466,7 @@
 
     const GROUND_Y = -17;
     const TREE_HEIGHT = 46;
-    const TREE_BASE_R = 20.0;
+    const TREE_BASE_R = 20.5;
 
     // ==================== 3. 阶段一：魔卡少女樱风格 3D 结印（旋转2~3圈） ====================
     const sakuraMagicGroup = new THREE.Group();
@@ -698,26 +698,22 @@
     const holyRaysPoints = new THREE.Points(raysGeo, raysMat);
     holyRaysGroup.add(holyRaysPoints);
 
-    // ==================== 5. 阶段三：随银河流星光圈一圈圈同步螺旋画出的圣诞树（顶端防过曝） ====================
-    // 关键螺旋同步参数：总共 14 层松叶轮盘，银河流星光圈每绕 1 整圈（2π）就完整画出一层茂盛松叶
-    const TIERS = 14;
-    const TOTAL_SPIRAL_RADIANS = TIERS * Math.PI * 2; // 14 整圈，一层一圈
+    // ==================== 5. 阶段三：层数减少至9层大轮盘 + 加粗银河流星光圈 + 红色点缀 ====================
+    // 减少层数至 9 层大花盘，每层之间拉开层级阶梯，更舒展大气、不单调
+    const TIERS = 9;
+    const TOTAL_SPIRAL_RADIANS = TIERS * Math.PI * 2;
 
-    // 计算每个树叶/星光粒子在螺旋光圈轨迹上的精确出现顺序 spawnOrder (0 ~ 1)
-    // 让流星光圈绕到哪一个角度和高度，哪一块松叶与星光就顺着光圈一圈圈长出来
     function computeSpiralSpawnOrder(tierIdx, angle, alongPetal) {
       const tierStart = tierIdx / TIERS;
       const tierSpan = 1 / TIERS;
-      const tierTwist = tierIdx * 0.58;
-      // 相对当前层起点的旋转角度进度 (0 ~ 1)
+      const tierTwist = tierIdx * 0.65;
       let relAngle = (angle - tierTwist) % (Math.PI * 2);
       if (relAngle < 0) relAngle += Math.PI * 2;
       const angleFrac = relAngle / (Math.PI * 2);
-      // 同一角度下，内侧略早于叶尖，形成跟随光圈一圈画出的花瓣绽放感
       return THREE.MathUtils.clamp(tierStart + tierSpan * (angleFrac * 0.85 + alongPetal * 0.15), 0, 1);
     }
 
-    // 5.1 茂盛绿色光点松枝叶片（28,000颗，越往树顶越稀疏，彻底防止上半部分过曝发白）
+    // 5.1 舒展茂盛的 9 层松叶大轮盘（28,000颗，保留清晰层间距与顶端防过曝）
     const GREEN_LEAF_COUNT = 28000;
     const pineGreenPointPalette = [
       new THREE.Color(0x18874b),
@@ -728,33 +724,32 @@
 
     const leafRaw = [];
     for (let i = 0; i < GREEN_LEAF_COUNT; i++) {
-      // 关键防过曝：使用 1 - sqrt(1 - random) 让粒子分布严格匹配圆锥侧面积！
-      // 这样底部面积大、粒子多；上半部分面积小、粒子成比例减少，绝不会在树顶堆成一片白光！
       const areaSample = 1 - Math.sqrt(1 - Math.random());
       const tierIdx = Math.min(TIERS - 1, Math.floor(areaSample * TIERS));
       const tierBaseH = tierIdx / TIERS;
-      const tierSpread = (Math.random() - 0.5) * (0.48 / TIERS);
+      // 收窄单层垂直散射（0.34 / TIERS），让 9 层之间的层级轮廓与阶梯感清晰分明
+      const tierSpread = (Math.random() - 0.5) * (0.34 / TIERS);
       const hRatio = THREE.MathUtils.clamp(tierBaseH + tierSpread, 0.01, 0.96);
 
-      const petalsInTier = Math.max(6, Math.round(15 * (1 - hRatio * 0.55)));
+      const petalsInTier = Math.max(5, Math.round(13 * (1 - hRatio * 0.52)));
       const petalIdx = i % petalsInTier;
-      const tierTwist = tierIdx * 0.58;
+      const tierTwist = tierIdx * 0.65;
       const petalCenterAngle = (petalIdx / petalsInTier) * Math.PI * 2 + tierTwist;
 
-      const alongPetal = 0.24 + Math.pow(Math.random(), 0.55) * 0.76;
-      const normAlong = (alongPetal - 0.24) / 0.76;
-      const maxLayerR = (1 - hRatio * 0.92) * TREE_BASE_R;
+      const alongPetal = 0.22 + Math.pow(Math.random(), 0.55) * 0.78;
+      const normAlong = (alongPetal - 0.22) / 0.78;
+      const maxLayerR = (1 - hRatio * 0.91) * TREE_BASE_R;
       const r = alongPetal * maxLayerR;
 
-      const petalWidthProfile = Math.sin(normAlong * Math.PI) * 0.88 + 0.28;
-      const subTwigAngle = Math.sin(normAlong * Math.PI * 8) * 0.15;
+      const petalWidthProfile = Math.sin(normAlong * Math.PI) * 0.92 + 0.30;
+      const subTwigAngle = Math.sin(normAlong * Math.PI * 7) * 0.16;
       const angle = petalCenterAngle + subTwigAngle + (Math.random() - 0.5) * petalWidthProfile;
 
-      const petalArch = (Math.sin(normAlong * Math.PI) * 0.85 - Math.pow(normAlong, 1.85) * 1.65) * (1 - hRatio * 0.42);
-      const fluffyY = (Math.random() - 0.5) * 1.25 * (1 - hRatio * 0.45);
+      // 加大松叶优雅弧度，形成蓬松立体的伞状花盘
+      const petalArch = (Math.sin(normAlong * Math.PI) * 1.15 - Math.pow(normAlong, 1.8) * 2.15) * (1 - hRatio * 0.42);
+      const fluffyY = (Math.random() - 0.5) * 1.15 * (1 - hRatio * 0.42);
       const y = GROUND_Y + 1.0 + hRatio * TREE_HEIGHT + petalArch + fluffyY;
 
-      // 上半部分适当降低亮度倍率，保持清新翠绿不发白
       const upperFade = hRatio > 0.55 ? (1 - (hRatio - 0.55) * 0.85) : 1.0;
       const c = pineGreenPointPalette[Math.floor(Math.random() * pineGreenPointPalette.length)];
       const spawnOrder = computeSpiralSpawnOrder(tierIdx, angle, normAlong);
@@ -798,7 +793,7 @@
     leafGeo.setDrawRange(0, 0);
 
     const leafMat = new THREE.PointsMaterial({
-      size: 1.18,
+      size: 1.22,
       map: glowTex,
       vertexColors: true,
       transparent: true,
@@ -810,8 +805,8 @@
     leafPoints.frustumCulled = false;
     worldGroup.add(leafPoints);
 
-    // 5.2 金色、白色光点 + 少量红色光点（9,500颗，按表面积比例分布 + 上半部分大幅降噪防过曝）
-    const TREE_PARTICLES = 9500;
+    // 5.2 金色、白色光点 + 更丰富的红宝石与浆果红点缀（10,500颗）
+    const TREE_PARTICLES = 10500;
     const goldWhitePalette = [
       new THREE.Color(0xfffdf5),
       new THREE.Color(0xfff3d1),
@@ -820,47 +815,44 @@
       new THREE.Color(0xfde68a)
     ];
     const redAccentPalette = [
-      new THREE.Color(0xff3b5c),
-      new THREE.Color(0xff1e42),
-      new THREE.Color(0xff5c77)
+      new THREE.Color(0xff2a55), // 璀璨红宝石
+      new THREE.Color(0xff143c), // 圣诞浆果红
+      new THREE.Color(0xff4d6d)  // 暖玫红微光
     ];
 
     const treeRaw = [];
     for (let i = 0; i < TREE_PARTICLES; i++) {
-      // 同样使用面积加权采样，彻底解决上半部分白点堆积过曝成一片白光的问题
       const areaSample = 1 - Math.sqrt(1 - Math.random());
       const tierIdx = Math.min(TIERS - 1, Math.floor(areaSample * TIERS));
       const tierBaseH = tierIdx / TIERS;
-      const hRatio = THREE.MathUtils.clamp(tierBaseH + (Math.random() - 0.5) * (0.48 / TIERS), 0.01, 0.96);
+      const hRatio = THREE.MathUtils.clamp(tierBaseH + (Math.random() - 0.5) * (0.34 / TIERS), 0.01, 0.96);
 
-      const petalsInTier = Math.max(6, Math.round(15 * (1 - hRatio * 0.55)));
+      const petalsInTier = Math.max(5, Math.round(13 * (1 - hRatio * 0.52)));
       const petalIdx = i % petalsInTier;
-      const tierTwist = tierIdx * 0.58;
+      const tierTwist = tierIdx * 0.65;
       const petalCenterAngle = (petalIdx / petalsInTier) * Math.PI * 2 + tierTwist;
 
-      const alongPetal = 0.25 + Math.pow(Math.random(), 0.50) * 0.75;
-      const normAlong = (alongPetal - 0.25) / 0.75;
-      const maxLayerR = (1 - hRatio * 0.92) * TREE_BASE_R;
+      const alongPetal = 0.24 + Math.pow(Math.random(), 0.50) * 0.76;
+      const normAlong = (alongPetal - 0.24) / 0.76;
+      const maxLayerR = (1 - hRatio * 0.91) * TREE_BASE_R;
       const rFill = alongPetal * maxLayerR;
 
-      const petalWidthProfile = Math.sin(normAlong * Math.PI) * 0.88 + 0.28;
-      const subTwigAngle = Math.sin(normAlong * Math.PI * 8) * 0.15;
+      const petalWidthProfile = Math.sin(normAlong * Math.PI) * 0.92 + 0.30;
+      const subTwigAngle = Math.sin(normAlong * Math.PI * 7) * 0.16;
       const angle = petalCenterAngle + subTwigAngle + (Math.random() - 0.5) * petalWidthProfile;
 
-      const petalArch = (Math.sin(normAlong * Math.PI) * 0.85 - Math.pow(normAlong, 1.85) * 1.65) * (1 - hRatio * 0.42);
-      const fluffyY = (Math.random() - 0.5) * 1.25 * (1 - hRatio * 0.45);
+      const petalArch = (Math.sin(normAlong * Math.PI) * 1.15 - Math.pow(normAlong, 1.8) * 2.15) * (1 - hRatio * 0.42);
+      const fluffyY = (Math.random() - 0.5) * 1.15 * (1 - hRatio * 0.42);
       const y = GROUND_Y + 1.0 + hRatio * TREE_HEIGHT + petalArch + fluffyY;
 
-      let col;
-      if (Math.random() < 0.055) {
-        col = redAccentPalette[Math.floor(Math.random() * redAccentPalette.length)];
-      } else {
-        col = goldWhitePalette[Math.floor(Math.random() * goldWhitePalette.length)];
-      }
+      // 提高红色点缀比例至约 11%，让红点清晰灵动地点缀在金白绿之间
+      const isRed = Math.random() < 0.11;
+      const col = isRed
+        ? redAccentPalette[Math.floor(Math.random() * redAccentPalette.length)]
+        : goldWhitePalette[Math.floor(Math.random() * goldWhitePalette.length)];
 
-      // 上半部分自发光亮度渐进衰减（从 0.45 高度开始平滑压低亮度，绝不糊成一团白光）
-      const topDimmer = hRatio > 0.45 ? (1 - (hRatio - 0.45) * 1.15) : 1.0;
-      const brightness = Math.max(0.32, topDimmer);
+      const topDimmer = hRatio > 0.45 ? (1 - (hRatio - 0.45) * 1.12) : 1.0;
+      const brightness = isRed ? Math.max(0.58, topDimmer * 1.15) : Math.max(0.32, topDimmer);
       const spawnOrder = computeSpiralSpawnOrder(tierIdx, angle, normAlong);
 
       treeRaw.push({
@@ -902,11 +894,11 @@
     treeGeo.setDrawRange(0, 0);
 
     const treeMat = new THREE.PointsMaterial({
-      size: 0.85,
+      size: 0.92,
       map: glowTex,
       vertexColors: true,
       transparent: true,
-      opacity: 0.88,
+      opacity: 0.9,
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
@@ -914,23 +906,22 @@
     treePoints.frustumCulled = false;
     worldGroup.add(treePoints);
 
-    // 5.3 实时带路盘旋的“白点银河流星带”（与 14 层树叶完全同频螺旋上升，一圈带出一层树叶）
-    const GALAXY_STREAM_COUNT = 2600;
+    // 5.3 加粗加厚的“白点银河流星光圈”（粒子数增至 4,800 颗，光带更宽更饱满）
+    const GALAXY_STREAM_COUNT = 4800;
     const streamGeo = new THREE.BufferGeometry();
     const stPos = new Float32Array(GALAXY_STREAM_COUNT * 3);
     const stCol = new Float32Array(GALAXY_STREAM_COUNT * 3);
 
     for (let i = 0; i < GALAXY_STREAM_COUNT; i++) {
       const i3 = i * 3;
-      // 同样采用面积加权采样，让星带上半部分细密精巧、不堆积过曝
       const p = 1 - Math.sqrt(1 - (i / GALAXY_STREAM_COUNT));
 
-      // 严格对齐 14 层松叶的螺旋角度：angle = p * TOTAL_SPIRAL_RADIANS + p * 0.58 * TIERS
-      const angle = p * TOTAL_SPIRAL_RADIANS + (p * TIERS) * 0.58;
-      const baseR = (1 - p * 0.92) * (TREE_BASE_R + 1.2) + 0.4;
-      const bandSpread = (1 - p * 0.72) * 1.15;
+      const angle = p * TOTAL_SPIRAL_RADIANS + (p * TIERS) * 0.65;
+      const baseR = (1 - p * 0.91) * (TREE_BASE_R + 1.4) + 0.5;
+      // 光圈宽度加粗（从 1.15 提升至 2.25），形成更加醒目饱满的银河光带
+      const bandSpread = (1 - p * 0.65) * 2.25;
       const rOffset = (Math.random() - 0.5) * bandSpread;
-      const yOffset = (Math.random() - 0.5) * bandSpread * 0.65;
+      const yOffset = (Math.random() - 0.5) * bandSpread * 0.85;
 
       const r = baseR + rOffset;
       const y = GROUND_Y + 1.0 + p * (TREE_HEIGHT - 0.5) + yOffset;
@@ -941,8 +932,8 @@
 
       const isPureWhite = Math.random() < 0.76;
       const c = new THREE.Color(isPureWhite ? 0xffffff : 0xffe699);
-      const topDim = p > 0.5 ? (1 - (p - 0.5) * 1.2) : 1.0;
-      const bVal = Math.max(0.35, topDim);
+      const topDim = p > 0.5 ? (1 - (p - 0.5) * 1.15) : 1.0;
+      const bVal = Math.max(0.38, topDim);
       stCol[i3] = c.r * bVal;
       stCol[i3 + 1] = c.g * bVal;
       stCol[i3 + 2] = c.b * bVal;
@@ -952,11 +943,11 @@
     streamGeo.setDrawRange(0, 0);
 
     const streamMat = new THREE.PointsMaterial({
-      size: 0.92,
+      size: 1.28, // 加粗光圈单颗光点尺寸
       map: glowTex,
       vertexColors: true,
       transparent: true,
-      opacity: 0.88,
+      opacity: 0.92,
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
@@ -973,7 +964,7 @@
       depthWrite: false
     });
     const meteorHead = new THREE.Sprite(meteorHeadMat);
-    meteorHead.scale.set(7.5, 7.5, 1);
+    meteorHead.scale.set(9.0, 9.0, 1);
     worldGroup.add(meteorHead);
 
     // ==================== 6. 树顶星星 + 白色电灯泡火星炸开 ====================
@@ -1219,7 +1210,6 @@
     let uiShown = false;
     let lastFwTime = 0;
 
-    // 辅助函数：二分查找当前螺旋进度 spiralP 对应的粒子数量
     function countSpawned(spawnArr, threshold) {
       let lo = 0, hi = spawnArr.length;
       while (lo < hi) {
@@ -1315,14 +1305,11 @@
         raysMat.opacity = 0;
       }
 
-      // --- 阶段三：5.6s ~ 10.6s 树叶与星光紧随银河流星光圈，一圈一圈同步画出来 ---
+      // --- 阶段三：5.6s ~ 10.6s 9层大轮盘树叶与星光随加粗银河光圈一圈圈同步画出来 ---
       if (t >= 5.6) {
-        // 5.0 秒均匀螺旋上升，确保顶部与底部的螺旋节奏一致清晰
         const growP = Math.min(1, (t - 5.6) / 5.0);
-        // 与银河粒子流完全一致的面积-高度映射，让流星光头和每一圈树叶严丝合缝同步！
         const spiralH = 1 - Math.sqrt(1 - growP);
 
-        // 1. 银河流星光圈实时螺旋延展
         const visibleStreamVertices = Math.floor(growP * GALAXY_STREAM_COUNT);
         streamGeo.setDrawRange(0, visibleStreamVertices);
 
@@ -1334,13 +1321,12 @@
           meteorHeadMat.opacity = Math.max(0, meteorHeadMat.opacity - 0.08);
         }
 
-        // 2. 茂盛绿色松叶：紧随流星光圈当前绕到的位置，一圈一圈地展开生长
         const visibleLeaves = countSpawned(lSpawn, spiralH);
         leafGeo.setDrawRange(0, visibleLeaves);
         const lArr = leafGeo.attributes.position.array;
         for (let i = 0; i < visibleLeaves; i++) {
           const i3 = i * 3;
-          const ageP = THREE.MathUtils.clamp((spiralH - lSpawn[i]) * 14, 0, 1);
+          const ageP = THREE.MathUtils.clamp((spiralH - lSpawn[i]) * 12, 0, 1);
           const ep = easeOutCubic(ageP);
           const radialExpand = 0.35 + 0.65 * ep;
           lArr[i3] = lOpen[i3] * radialExpand;
@@ -1349,13 +1335,12 @@
         }
         leafGeo.attributes.position.needsUpdate = true;
 
-        // 3. 金白红星光粒子：同步随光圈一圈圈点亮
         const visibleStars = countSpawned(tSpawn, spiralH);
         treeGeo.setDrawRange(0, visibleStars);
         const trArr = treeGeo.attributes.position.array;
         for (let i = 0; i < visibleStars; i++) {
           const i3 = i * 3;
-          const ageP = THREE.MathUtils.clamp((spiralH - tSpawn[i]) * 14, 0, 1);
+          const ageP = THREE.MathUtils.clamp((spiralH - tSpawn[i]) * 12, 0, 1);
           const ep = easeOutCubic(ageP);
           const radialExpand = 0.35 + 0.65 * ep;
           trArr[i3] = tOpen[i3] * radialExpand;
@@ -1503,7 +1488,6 @@
           );
           camera.lookAt(0, THREE.MathUtils.lerp(8, GROUND_Y + 6, p), 0);
         } else if (t < 10.6) {
-          // 紧随流星光圈盘旋上升
           const p = Math.min(1, (t - 5.6) / 5.0);
           const spiralH = 1 - Math.sqrt(1 - p);
           const orbitAngle = spiralH * Math.PI * 3.2;
