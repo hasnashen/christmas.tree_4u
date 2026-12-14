@@ -34,7 +34,7 @@
       cursor: grabbing;
     }
 
-    /* 圣洁宇宙大爆炸全屏柔和光晕层（耶稣降世净化般的圣光） */
+    /* 圣洁宇宙大爆炸全屏柔和光晕层 */
     #holy-flash {
       position: fixed;
       inset: 0;
@@ -146,7 +146,6 @@
   <div id="canvas-container"></div>
   <div id="holy-flash"></div>
 
-  <!-- 2D DOM 文字层 -->
   <div id="ui-layer">
     <div class="top-header" id="topHeader">
       <div class="to-text">To: Someone Special</div>
@@ -166,10 +165,10 @@
     const holyFlashEl = document.getElementById('holy-flash');
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x020104, 0.0032);
+    scene.fog = new THREE.FogExp2(0x020104, 0.003);
 
     const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.set(0, 8, 72);
+    camera.position.set(-38, 34, 86);
     camera.lookAt(0, 8, 0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -194,25 +193,24 @@
       return new THREE.CanvasTexture(canvas);
     }
 
-    // 柔和朦胧树叶团簇纹理（营造油画/水彩般若隐若现的深绿层次，绝不生硬）
-    function createMistyLeafTexture() {
+    // 细腻松针微光纹理（营造一层一层若隐若现的梦幻松叶，绝无实心树干块感）
+    function createPineNeedleTexture() {
       const canvas = document.createElement('canvas');
-      canvas.width = 96;
-      canvas.height = 96;
+      canvas.width = 64;
+      canvas.height = 64;
       const ctx = canvas.getContext('2d');
-      const grad = ctx.createRadialGradient(48, 48, 2, 48, 48, 46);
-      grad.addColorStop(0, 'rgba(255, 255, 255, 0.75)');
-      grad.addColorStop(0.45, 'rgba(220, 255, 235, 0.35)');
-      grad.addColorStop(0.8, 'rgba(180, 240, 205, 0.08)');
+      const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 30);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+      grad.addColorStop(0.4, 'rgba(180, 255, 210, 0.42)');
+      grad.addColorStop(0.75, 'rgba(120, 220, 165, 0.12)');
       grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(48, 48, 46, 0, Math.PI * 2);
+      ctx.arc(32, 32, 30, 0, Math.PI * 2);
       ctx.fill();
       return new THREE.CanvasTexture(canvas);
     }
 
-    // 星光十字贴图
     function createStarSparkleTexture() {
       const canvas = document.createElement('canvas');
       canvas.width = 128;
@@ -241,7 +239,7 @@
     }
 
     const glowTex = createSoftGlowTexture();
-    const mistyLeafTex = createMistyLeafTexture();
+    const pineNeedleTex = createPineNeedleTexture();
     const sparkleTex = createStarSparkleTexture();
 
     const worldGroup = new THREE.Group();
@@ -249,14 +247,13 @@
 
     const GROUND_Y = -17;
     const TREE_HEIGHT = 46;
-    const TREE_BASE_R = 18.5;
+    const TREE_BASE_R = 19.0;
 
-    // ==================== 3. 阶段一：魔卡少女樱风格 3D 结印 + 星空小白光点 ====================
+    // ==================== 3. 阶段一：魔卡少女樱风格高速 3D 结印 + 星空小白光点 ====================
     const sakuraMagicGroup = new THREE.Group();
     sakuraMagicGroup.position.set(0, 8, 0);
     scene.add(sakuraMagicGroup);
 
-    // 绘制高精细库洛牌魔法阵高分辨率透明纹理（白线条 + 淡粉发光）
     function createSakuraCircleTexture() {
       const size = 1024;
       const canvas = document.createElement('canvas');
@@ -267,10 +264,8 @@
       const cy = size / 2;
 
       ctx.translate(cx, cy);
-
-      // 淡粉色柔和外光晕
       ctx.shadowColor = '#ff9ecd';
-      ctx.shadowBlur = 18;
+      ctx.shadowBlur = 20;
       ctx.strokeStyle = '#ffffff';
       ctx.fillStyle = '#ffffff';
 
@@ -285,9 +280,9 @@
       }
 
       // 1. 多重同心魔法外环
-      drawCircle(470, 4.5);
-      drawCircle(454, 2.2);
-      drawCircle(395, 3.8);
+      drawCircle(472, 4.5);
+      drawCircle(456, 2.2);
+      drawCircle(396, 3.8);
       drawCircle(380, 1.8, [8, 8]);
       drawCircle(245, 3.2);
       drawCircle(135, 2.5);
@@ -297,22 +292,21 @@
       for (let i = 0; i < 24; i++) {
         ctx.save();
         ctx.rotate((i * Math.PI * 2) / 24);
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.arc(0, -425, 18, 0, Math.PI * 2);
+        ctx.arc(0, -426, 18, 0, Math.PI * 2);
         ctx.stroke();
 
-        // 符文刻线
         ctx.beginPath();
-        ctx.moveTo(-7, -425);
-        ctx.lineTo(7, -425);
-        ctx.moveTo(0, -433);
-        ctx.lineTo(0, -417);
+        ctx.moveTo(-7, -426);
+        ctx.lineTo(7, -426);
+        ctx.moveTo(0, -434);
+        ctx.lineTo(0, -418);
         ctx.stroke();
         ctx.restore();
       }
 
-      // 3. 十二角星大阵（两个错位六芒星叠加，极具库洛牌仪式感）
+      // 3. 十二角星大阵（双六芒星叠加）
       for (let group = 0; group < 2; group++) {
         ctx.save();
         ctx.rotate((group * Math.PI) / 6);
@@ -340,15 +334,12 @@
         ctx.save();
         ctx.rotate((i * Math.PI * 2) / 12);
         ctx.lineWidth = 2.2;
-        // 太阳光芒圆
         ctx.beginPath();
         ctx.arc(0, -312, 26, 0, Math.PI * 2);
         ctx.stroke();
-        // 新月弧线
         ctx.beginPath();
         ctx.arc(4, -312, 16, 0.5, Math.PI * 1.5);
         ctx.stroke();
-        // 放射连接线
         ctx.beginPath();
         ctx.moveTo(0, -245);
         ctx.lineTo(0, -286);
@@ -356,7 +347,7 @@
         ctx.restore();
       }
 
-      // 5. 中心太阳星芒阵
+      // 5. 中心太阳星芒阵与六角星徽
       for (let i = 0; i < 16; i++) {
         ctx.save();
         ctx.rotate((i * Math.PI * 2) / 16);
@@ -368,7 +359,6 @@
         ctx.restore();
       }
 
-      // 中心六角星徽
       ctx.lineWidth = 2.6;
       for (let t = 0; t < 2; t++) {
         ctx.save();
@@ -391,7 +381,6 @@
 
     const sakuraCircleTex = createSakuraCircleTexture();
 
-    // 主魔法阵平面（双层叠加增强淡粉光辉立体厚度）
     const sigilGeo = new THREE.PlaneGeometry(46, 46);
     const sigilMat = new THREE.MeshBasicMaterial({
       map: sakuraCircleTex,
@@ -404,7 +393,19 @@
     const sigilMesh1 = new THREE.Mesh(sigilGeo, sigilMat);
     sakuraMagicGroup.add(sigilMesh1);
 
-    // 淡粉底层柔光晕背板
+    // 额外叠加一层反向高速自转的内层星环，增强结印飞速转动层次
+    const sigilInnerMat = new THREE.MeshBasicMaterial({
+      map: sakuraCircleTex,
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const sigilMesh2 = new THREE.Mesh(new THREE.PlaneGeometry(31, 31), sigilInnerMat);
+    sigilMesh2.position.z = 0.6;
+    sakuraMagicGroup.add(sigilMesh2);
+
     const pinkGlowMat = new THREE.SpriteMaterial({
       map: glowTex,
       color: 0xffb7dc,
@@ -414,11 +415,11 @@
       depthWrite: false
     });
     const sigilPinkHalo = new THREE.Sprite(pinkGlowMat);
-    sigilPinkHalo.scale.set(58, 58, 1);
+    sigilPinkHalo.scale.set(60, 60, 1);
     sakuraMagicGroup.add(sigilPinkHalo);
 
-    // 随结印迸发的星空小白光点（跟着结印一起3D转动，最后一起缩小坍缩）
-    const STARDUST_COUNT = 1600;
+    // 随结印迸发的星空小白光点
+    const STARDUST_COUNT = 1800;
     const stardustGeo = new THREE.BufferGeometry();
     const sdPos = new Float32Array(STARDUST_COUNT * 3);
     const sdDir = new Float32Array(STARDUST_COUNT * 3);
@@ -432,7 +433,7 @@
       sdDir[i3 + 1] = Math.sin(phi) * Math.sin(theta);
       sdDir[i3 + 2] = Math.cos(phi);
 
-      sdTargetRadius[i] = 6 + Math.pow(Math.random(), 0.65) * 38;
+      sdTargetRadius[i] = 6 + Math.pow(Math.random(), 0.62) * 42;
       sdPos[i3] = 0;
       sdPos[i3 + 1] = 0;
       sdPos[i3 + 2] = 0;
@@ -487,59 +488,91 @@
     const holyRaysPoints = new THREE.Points(raysGeo, raysMat);
     holyRaysGroup.add(holyRaysPoints);
 
-    // ==================== 5. 阶段三：梦幻深绿金白圣诞树 + 流星螺旋 ====================
-    // 5.1 若隐若现的梦幻深绿色树叶层（大尺寸极低透明度朦胧云雾粒子，艺术水彩质感）
-    const LEAF_COUNT = 3400;
+    // ==================== 5. 阶段三：一层层梦幻若隐若现深绿松叶 + 金白红星光圣诞树 ====================
+    // 5.1 一层层放射状松枝叶片（完全无中心树干，仅由外延松枝羽片构成，若隐若现的梦幻深绿色）
+    const PINE_LEAF_COUNT = 9500;
     const leafGeo = new THREE.BufferGeometry();
-    const lPos = new Float32Array(LEAF_COUNT * 3);
-    const lCol = new Float32Array(LEAF_COUNT * 3);
-    const lNormH = new Float32Array(LEAF_COUNT);
+    const lPos = new Float32Array(PINE_LEAF_COUNT * 3);
+    const lClosed = new Float32Array(PINE_LEAF_COUNT * 3);
+    const lOpen = new Float32Array(PINE_LEAF_COUNT * 3);
+    const lCol = new Float32Array(PINE_LEAF_COUNT * 3);
+    const lNormH = new Float32Array(PINE_LEAF_COUNT);
 
-    const deepGreenPalette = [
-      new THREE.Color(0x0b3d26), // 幽深森林绿
-      new THREE.Color(0x135436), // 暗祖母绿
-      new THREE.Color(0x1b6b45), // 丝绒松针绿
-      new THREE.Color(0x092e1d)  // 暗夜墨绿
+    const deepPinePalette = [
+      new THREE.Color(0x0f4d2e), // 幽深冷杉绿
+      new THREE.Color(0x186a40), // 梦幻森林绿
+      new THREE.Color(0x218250), // 翡翠松针绿
+      new THREE.Color(0x0b3822)  // 暗夜深松绿
     ];
 
-    for (let i = 0; i < LEAF_COUNT; i++) {
+    const TIERS = 13; // 松树分成 13 层明显的松枝轮盘
+    for (let i = 0; i < PINE_LEAF_COUNT; i++) {
       const i3 = i * 3;
-      const hRatio = Math.pow(Math.random(), 0.85);
+      // 离散与连续结合的层级高度分布，形成一层一层的松树枝叶感
+      const tierIdx = Math.floor(Math.pow(Math.random(), 0.85) * TIERS);
+      const tierBaseH = tierIdx / TIERS;
+      const tierSpread = (Math.random() - 0.3) * (0.65 / TIERS);
+      const hRatio = THREE.MathUtils.clamp(tierBaseH + tierSpread, 0.01, 0.98);
       lNormH[i] = hRatio;
-      const y = GROUND_Y + 0.8 + hRatio * (TREE_HEIGHT - 1.5);
-      const branchWave = 1 + 0.16 * Math.sin(hRatio * Math.PI * 14);
-      const maxR = (1 - hRatio) * (TREE_BASE_R * 0.94) * branchWave;
-      const r = Math.pow(Math.random(), 0.4) * maxR;
-      const theta = Math.random() * Math.PI * 2;
 
-      lPos[i3] = Math.cos(theta) * r;
-      lPos[i3 + 1] = y;
-      lPos[i3 + 2] = Math.sin(theta) * r;
+      // 每层分配若干放射状松枝主脉（随着高度升高，松枝数从 11 根递减到 5 根）
+      const branchesInTier = Math.max(5, Math.round(11 * (1 - hRatio * 0.55)));
+      const branchIdx = i % branchesInTier;
+      const tierRotationOffset = tierIdx * 0.65; // 上下层松枝错落交叠
+      const branchBaseAngle = (branchIdx / branchesInTier) * Math.PI * 2 + tierRotationOffset;
 
-      const c = deepGreenPalette[Math.floor(Math.random() * deepGreenPalette.length)];
+      // alongBranch: 0.18 ~ 1.0（刻意留空最中心 0~0.18，彻底去掉“树干”感，只留一层层向外舒展的松叶）
+      const alongBranch = 0.18 + Math.pow(Math.random(), 0.72) * 0.82;
+      const maxLayerRadius = (1 - hRatio * 0.92) * TREE_BASE_R;
+      const r = alongBranch * maxLayerRadius;
+
+      // 松枝羽片两侧发散角度与自然微垂弧度
+      const featherSpread = (Math.random() - 0.5) * 0.42 * (1.15 - alongBranch * 0.4);
+      const angle = branchBaseAngle + featherSpread;
+      const branchDroop = -Math.pow(alongBranch, 1.8) * 1.45 * (1 - hRatio * 0.5);
+      const needleThickness = (Math.random() - 0.5) * 0.85;
+
+      const y = GROUND_Y + 1.0 + hRatio * TREE_HEIGHT + branchDroop + needleThickness;
+      const ox = Math.cos(angle) * r;
+      const oz = Math.sin(angle) * r;
+
+      lOpen[i3] = ox;
+      lOpen[i3 + 1] = y;
+      lOpen[i3 + 2] = oz;
+
+      // 花苞收拢态
+      lClosed[i3] = ox * 0.08;
+      lClosed[i3 + 1] = y - 1.2;
+      lClosed[i3 + 2] = oz * 0.08;
+
+      lPos[i3] = lClosed[i3];
+      lPos[i3 + 1] = lClosed[i3 + 1];
+      lPos[i3 + 2] = lClosed[i3 + 2];
+
+      const c = deepPinePalette[Math.floor(Math.random() * deepPinePalette.length)];
       lCol[i3] = c.r; lCol[i3 + 1] = c.g; lCol[i3 + 2] = c.b;
     }
     leafGeo.setAttribute('position', new THREE.BufferAttribute(lPos, 3));
     leafGeo.setAttribute('color', new THREE.BufferAttribute(lCol, 3));
 
     const leafMat = new THREE.PointsMaterial({
-      size: 6.2,
-      map: mistyLeafTex,
+      size: 2.35,
+      map: pineNeedleTex,
       vertexColors: true,
       transparent: true,
       opacity: 0,
-      blending: THREE.NormalBlending,
+      blending: THREE.AdditiveBlending,
       depthWrite: false
     });
     const leafPoints = new THREE.Points(leafGeo, leafMat);
     worldGroup.add(leafPoints);
 
-    // 5.2 金色与白色光点粒子树身（如花朵般由下往上层层绽放）
-    const TREE_PARTICLES = 15000;
+    // 5.2 金色、白色光点 + 少量红色光点粒子树身（沿松枝层层开花绽放）
+    const TREE_PARTICLES = 15500;
     const treeGeo = new THREE.BufferGeometry();
     const tPos = new Float32Array(TREE_PARTICLES * 3);
-    const tClosed = new Float32Array(TREE_PARTICLES * 3); // 未绽放前收拢在中心主干
-    const tOpen = new Float32Array(TREE_PARTICLES * 3);   // 开花绽放后的完整枝叶位置
+    const tClosed = new Float32Array(TREE_PARTICLES * 3);
+    const tOpen = new Float32Array(TREE_PARTICLES * 3);
     const tCol = new Float32Array(TREE_PARTICLES * 3);
     const tNormH = new Float32Array(TREE_PARTICLES);
 
@@ -551,31 +584,51 @@
       new THREE.Color(0xfde68a)  // 柔光淡金
     ];
 
+    const redAccentPalette = [
+      new THREE.Color(0xff3b5c), // 璀璨红宝石光点
+      new THREE.Color(0xff1e42), // 圣诞浆果红光点
+      new THREE.Color(0xff5c77)  // 暖玫红微光
+    ];
+
     for (let i = 0; i < TREE_PARTICLES; i++) {
       const i3 = i * 3;
-      const hRatio = Math.pow(Math.random(), 0.88);
+      const tierIdx = Math.floor(Math.pow(Math.random(), 0.86) * TIERS);
+      const tierBaseH = tierIdx / TIERS;
+      const hRatio = THREE.MathUtils.clamp(tierBaseH + (Math.random() - 0.3) * (0.65 / TIERS), 0.01, 0.99);
       tNormH[i] = hRatio;
-      const y = GROUND_Y + 0.8 + hRatio * TREE_HEIGHT;
 
-      const branchWave = 1 + 0.18 * Math.sin(hRatio * Math.PI * 16);
-      const maxR = (1 - hRatio) * TREE_BASE_R * branchWave;
-      const rFill = Math.pow(Math.random(), 0.35) * maxR;
-      const theta = Math.random() * Math.PI * 2;
+      const branchesInTier = Math.max(5, Math.round(11 * (1 - hRatio * 0.55)));
+      const branchIdx = i % branchesInTier;
+      const branchBaseAngle = (branchIdx / branchesInTier) * Math.PI * 2 + tierIdx * 0.65;
 
-      tOpen[i3] = Math.cos(theta) * rFill;
+      const alongBranch = 0.14 + Math.pow(Math.random(), 0.55) * 0.86;
+      const maxLayerRadius = (1 - hRatio * 0.92) * TREE_BASE_R;
+      const rFill = alongBranch * maxLayerRadius;
+
+      const featherSpread = (Math.random() - 0.5) * 0.48;
+      const angle = branchBaseAngle + featherSpread;
+      const branchDroop = -Math.pow(alongBranch, 1.8) * 1.45 * (1 - hRatio * 0.5);
+      const y = GROUND_Y + 1.0 + hRatio * TREE_HEIGHT + branchDroop + (Math.random() - 0.5) * 0.7;
+
+      tOpen[i3] = Math.cos(angle) * rFill;
       tOpen[i3 + 1] = y;
-      tOpen[i3 + 2] = Math.sin(theta) * rFill;
+      tOpen[i3 + 2] = Math.sin(angle) * rFill;
 
-      // 收拢在花苞核心（靠近中心轴线）
-      tClosed[i3] = Math.cos(theta) * (rFill * 0.08);
+      tClosed[i3] = tOpen[i3] * 0.07;
       tClosed[i3 + 1] = y - 1.5;
-      tClosed[i3 + 2] = Math.sin(theta) * (rFill * 0.08);
+      tClosed[i3 + 2] = tOpen[i3 + 2] * 0.07;
 
       tPos[i3] = tClosed[i3];
       tPos[i3 + 1] = tClosed[i3 + 1];
       tPos[i3 + 2] = tClosed[i3 + 2];
 
-      const col = goldWhitePalette[Math.floor(Math.random() * goldWhitePalette.length)];
+      // 约 4.5% 概率生成精致的少量红色光点，其余为梦幻金白光点
+      let col;
+      if (Math.random() < 0.045) {
+        col = redAccentPalette[Math.floor(Math.random() * redAccentPalette.length)];
+      } else {
+        col = goldWhitePalette[Math.floor(Math.random() * goldWhitePalette.length)];
+      }
       tCol[i3] = col.r; tCol[i3 + 1] = col.g; tCol[i3 + 2] = col.b;
     }
     treeGeo.setAttribute('position', new THREE.BufferAttribute(tPos, 3));
@@ -696,7 +749,6 @@
     starHalo.scale.set(16, 16, 1);
     starGroup.add(starHalo);
 
-    // 树顶星星诞生时的“电灯泡火星”白色小光点小范围炸开
     const SPARK_COUNT = 220;
     const sparkGeo = new THREE.BufferGeometry();
     const spPos = new Float32Array(SPARK_COUNT * 3);
@@ -739,7 +791,6 @@
     const fTarget = new Float32Array(FLOWER_COUNT * 3);
     const fCol = new Float32Array(FLOWER_COUNT * 3);
 
-    // 严格遵守：粉、黄、蓝、紫、白 淡色系（Pastel）
     const pastelGalaxyPalette = [
       new THREE.Color(0xffcce5), // 淡樱花粉
       new THREE.Color(0xfff3b0), // 淡奶油鹅黄
@@ -750,7 +801,6 @@
 
     for (let i = 0; i < FLOWER_COUNT; i++) {
       const i3 = i * 3;
-      // 银河旋臂 + 繁花田野分布
       const arm = i % 4;
       const radius = 6 + Math.pow(Math.random(), 0.62) * 58;
       const spiralSpin = radius * 0.085;
@@ -759,7 +809,6 @@
 
       const tx = Math.cos(angle) * radius;
       const tz = Math.sin(angle) * radius;
-      // 花田柔和起伏波浪
       const wave = Math.sin(tx * 0.16) * Math.cos(tz * 0.16) * 1.1;
       const bloomOffset = Math.random() > 0.4 ? Math.random() * 0.9 : 0;
 
@@ -767,7 +816,6 @@
       fTarget[i3 + 1] = GROUND_Y + wave + bloomOffset;
       fTarget[i3 + 2] = tz;
 
-      // 初始收拢在树底中心
       fPos[i3] = 0;
       fPos[i3 + 1] = GROUND_Y;
       fPos[i3 + 2] = 0;
@@ -896,18 +944,8 @@
 
     function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
     function easeInOutCubic(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
-    function easeInBack(x) { const c1 = 1.70158; const c3 = c1 + 1; return c3 * x * x * x - c1 * x * x; }
 
-    // ==================== 10. 紧凑快节奏剧情时间轴与渲染循环 ====================
-    // 0.0s - 3.8s : 魔卡少女樱结印出现 + 星空小白光点迸发 + 3D 360度飞速旋转
-    // 3.8s - 4.5s : 结印连同白光点一起极速缩小至中心消失
-    // 4.5s - 5.3s : 短暂约 0.8 秒的纯粹漆黑蓄力
-    // 5.3s - 6.3s : 消失点迸发“宇宙大爆炸 / 圣光净化”耀眼光辉
-    // 5.8s - 10.3s: 金白流星螺旋盘旋向上，深绿若隐若现树叶与金白粒子树层层开花绽放；镜头贴近跟随上升
-    // 10.3s - 11.2s: 树顶星星亮起 + 白色电灯泡火星小范围炸开
-    // 11.2s - 14.2s: 镜头后退拉开全景；淡彩银河花坛向四周散开并整体旋转
-    // 14.2s+      : 文字（To / Merry Christmas / From）浮现 + 左右两侧烟花齐放
-
+    // ==================== 10. 主时间轴与《飞跃地平线》全流程运镜 ====================
     const clock = new THREE.Clock();
     let sparkExploded = false;
     let sparkAge = 0;
@@ -919,23 +957,20 @@
       requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
 
-      // --- 阶段一：0 ~ 4.5s 魔卡少女樱结印 3D 旋转与缩小 ---
+      // --- 阶段一：0 ~ 4.5s 魔卡少女樱结印高速 3D 旋转与缩小 ---
       if (t <= 4.5) {
         sakuraMagicGroup.visible = true;
         let scaleVal = 1;
         let alphaVal = 1;
 
-        if (t < 0.6) {
-          // 迸发出现
-          const p = easeOutCubic(t / 0.6);
+        if (t < 0.55) {
+          const p = easeOutCubic(t / 0.55);
           scaleVal = p;
           alphaVal = p;
         } else if (t < 3.8) {
-          // 约 4 秒期间 3D 360度立体飞速转动
-          scaleVal = 1 + Math.sin(t * 6) * 0.02;
+          scaleVal = 1 + Math.sin(t * 8) * 0.025;
           alphaVal = 1;
         } else {
-          // 3.8s ~ 4.5s 连同白光点一起缩小到极小消失
           const shrinkP = (t - 3.8) / 0.7;
           scaleVal = Math.max(0.001, 1 - easeOutCubic(shrinkP));
           alphaVal = 1 - shrinkP;
@@ -943,16 +978,18 @@
 
         sakuraMagicGroup.scale.set(scaleVal, scaleVal, scaleVal);
         sigilMat.opacity = alphaVal * 0.95;
+        sigilInnerMat.opacity = alphaVal * 0.85;
         pinkGlowMat.opacity = alphaVal * 0.55;
-        stardustMat.opacity = alphaVal * 0.9;
+        stardustMat.opacity = alphaVal * 0.92;
 
-        // 3D 多轴立体翻滚旋转（X/Y/Z 协同 360° 飞速转动）
-        sakuraMagicGroup.rotation.z = t * 3.4;
-        sakuraMagicGroup.rotation.x = Math.sin(t * 1.9) * 0.85;
-        sakuraMagicGroup.rotation.y = t * 2.2;
+        // 结印大幅加速 3D 立体翻飞旋转
+        sakuraMagicGroup.rotation.z = t * 6.8;
+        sakuraMagicGroup.rotation.x = Math.sin(t * 3.4) * 1.15;
+        sakuraMagicGroup.rotation.y = t * 4.6;
+        sigilMesh2.rotation.z = -t * 11.5; // 内层星环逆向高速自转
 
         // 星空小白光点向外迸发并随法阵一起缩放
-        const burstP = easeOutCubic(Math.min(1, t / 1.1));
+        const burstP = easeOutCubic(Math.min(1, t / 0.95));
         const sdArr = stardustGeo.attributes.position.array;
         for (let i = 0; i < STARDUST_COUNT; i++) {
           const i3 = i * 3;
@@ -968,14 +1005,12 @@
 
       // --- 阶段二：4.5s ~ 5.3s 短暂漆黑 -> 5.3s 宇宙大爆炸圣光净化 ---
       if (t >= 5.3 && t <= 6.8) {
-        const expT = t - 5.3; // 0 ~ 1.5s
-        // 全屏圣洁光辉脉冲（先瞬间耀眼净化，再温柔消散）
+        const expT = t - 5.3;
         const flashIntensity = expT < 0.28
           ? easeOutCubic(expT / 0.28)
           : Math.max(0, 1 - (expT - 0.28) / 1.1);
         holyFlashEl.style.opacity = (flashIntensity * 0.92).toFixed(3);
 
-        // 圣光放射粒子束向四周席卷
         raysMat.opacity = flashIntensity * 0.95;
         const rArr = raysGeo.attributes.position.array;
         for (let i = 0; i < RAYS_COUNT; i++) {
@@ -990,24 +1025,24 @@
         raysMat.opacity = 0;
       }
 
-      // --- 阶段三：5.8s ~ 10.3s 圣诞树由下往上开花绽放 + 流星盘旋 ---
+      // --- 阶段三：5.8s ~ 10.3s 一层层松枝叶片与金白红光点由下往上开花绽放 ---
       if (t >= 5.8) {
-        const growP = Math.min(1, (t - 5.8) / 4.5); // 4.5 秒紧凑生长完毕
+        const growP = Math.min(1, (t - 5.8) / 4.5);
 
-        // 若隐若现的梦幻深绿树叶（柔和低透明度，随生长由下往上显现）
-        leafMat.opacity = Math.min(0.28, growP * 0.32);
+        // 一层一层若隐若现的深绿松枝叶片（由下往上如花朵舒展）
+        leafMat.opacity = Math.min(0.46, growP * 0.52);
         const lArr = leafGeo.attributes.position.array;
-        for (let i = 0; i < LEAF_COUNT; i++) {
+        for (let i = 0; i < PINE_LEAF_COUNT; i++) {
           const i3 = i * 3;
-          const localOpen = THREE.MathUtils.clamp((growP * 1.25 - lNormH[i]) / 0.25, 0, 1);
-          const scale = easeOutCubic(localOpen);
-          // 未生长到的高层先收拢在中心
-          lArr[i3] = lPos[i3] * scale;
-          lArr[i3 + 2] = lPos[i3 + 2] * scale;
+          const localOpen = THREE.MathUtils.clamp((growP * 1.28 - lNormH[i]) / 0.28, 0, 1);
+          const ep = easeOutCubic(localOpen);
+          lArr[i3] = THREE.MathUtils.lerp(lClosed[i3], lOpen[i3], ep);
+          lArr[i3 + 1] = THREE.MathUtils.lerp(lClosed[i3 + 1], lOpen[i3 + 1], ep);
+          lArr[i3 + 2] = THREE.MathUtils.lerp(lClosed[i3 + 2], lOpen[i3 + 2], ep);
         }
         leafGeo.attributes.position.needsUpdate = true;
 
-        // 金白粒子树身：像花朵一样一层一层由下往上绽放开来
+        // 金色、白色光点 + 少量红色光点沿松枝绽放
         treeMat.opacity = Math.min(0.95, growP * 1.5);
         const trArr = treeGeo.attributes.position.array;
         for (let i = 0; i < TREE_PARTICLES; i++) {
@@ -1019,11 +1054,11 @@
           trArr[i3 + 2] = THREE.MathUtils.lerp(tClosed[i3 + 2], tOpen[i3 + 2], ep);
         }
         treeGeo.attributes.position.needsUpdate = true;
-        treeMat.size = 1.12 + Math.sin(t * 4.5) * 0.12;
+        treeMat.size = 1.14 + Math.sin(t * 4.5) * 0.12;
 
         // 流星光线一圈一圈往上绕
         if (growP < 1) {
-          const mAngle = growP * Math.PI * 10; // 盘旋 5 整圈冲向树顶
+          const mAngle = growP * Math.PI * 10;
           const mRadius = (1 - growP) * (TREE_BASE_R + 2.2) + 0.5;
           const mY = GROUND_Y + 0.8 + growP * TREE_HEIGHT;
           const mx = Math.cos(mAngle) * mRadius;
@@ -1054,7 +1089,6 @@
         }
         mTrailGeo.attributes.position.needsUpdate = true;
 
-        // 金白流光丝带随树高渐显
         ribbonMat.opacity = Math.min(0.75, growP * 0.8);
         ribbonPoints.rotation.y = -t * 0.4;
       }
@@ -1082,7 +1116,6 @@
           spArr[i3] += v.vx;
           spArr[i3 + 1] += v.vy;
           spArr[i3 + 2] += v.vz;
-          // 小范围电灯泡火星阻力与微坠
           v.vx *= 0.91;
           v.vy = v.vy * 0.91 - 0.005;
           v.vz *= 0.91;
@@ -1106,7 +1139,6 @@
         }
         flowerGeo.attributes.position.needsUpdate = true;
 
-        // 银河花坛一边散开一边整体优雅旋转
         galaxyFlowerGroup.rotation.y += 0.0065;
       }
 
@@ -1174,17 +1206,37 @@
       }
       snowGeo.attributes.position.needsUpdate = true;
 
-      // --- 《飞跃地平线》贴身跟随生长 -> 优雅后退全景运镜 ---
+      // --- 《飞跃地平线》全流程视野运镜 ---
       if (!userInteracted) {
-        if (t < 5.8) {
-          // 魔法阵与圣光期间正面凝视中心
-          camera.position.set(0, 8, 68);
+        if (t < 4.5) {
+          // 结印期间带《飞跃地平线》俯冲穿梭视野：从斜上方盘旋掠过并穿入旋转法阵
+          const p = easeInOutCubic(t / 4.5);
+          const sweepAngle = THREE.MathUtils.lerp(-0.55, 0.45, p);
+          const dist = THREE.MathUtils.lerp(88, 34, p);
+          const camY = THREE.MathUtils.lerp(36, 4, p);
+          camera.position.set(
+            Math.sin(sweepAngle) * dist,
+            camY,
+            Math.cos(sweepAngle) * dist
+          );
           camera.lookAt(0, 8, 0);
+        } else if (t < 5.8) {
+          // 短暂漆黑与宇宙大爆炸圣光期间：平滑过渡到树底贴近视角，准备随树生长起飞
+          const p = easeInOutCubic((t - 4.5) / 1.3);
+          const curAngle = THREE.MathUtils.lerp(0.45, 0.0, p);
+          const dist = THREE.MathUtils.lerp(34, 42, p);
+          const camY = THREE.MathUtils.lerp(4, GROUND_Y + 4, p);
+          camera.position.set(
+            Math.sin(curAngle) * dist,
+            camY,
+            Math.cos(curAngle) * dist
+          );
+          camera.lookAt(0, THREE.MathUtils.lerp(8, GROUND_Y + 6, p), 0);
         } else if (t < 10.5) {
-          // 5.8s ~ 10.5s：像飞跃地平线一样，离树很近，随树的生长一路盘旋上升！
+          // 5.8s ~ 10.5s：贴近圣诞树，随树的生长一路盘旋上升！
           const p = easeInOutCubic((t - 5.8) / 4.7);
           const orbitAngle = p * Math.PI * 1.25;
-          const closeDist = THREE.MathUtils.lerp(42, 36, p); // 贴近树冠
+          const closeDist = THREE.MathUtils.lerp(42, 36, p);
           const climbY = THREE.MathUtils.lerp(GROUND_Y + 4, STAR_Y - 2, p);
           camera.position.set(
             Math.sin(orbitAngle) * closeDist,
